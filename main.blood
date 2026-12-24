@@ -127,11 +127,26 @@ pub fn note_page_zh(d: Doc, base: str) -> str {
     page(title, summary, "${base}notes/${d.slug}/", "", body)
 }
 
+/// Reads traceable activity numbers from `data/repos.json` (refreshed by scripts/sync_repos.py).
+pub fn repo_stats(text: str) -> (u64, str) fails { std.json.Bad } {
+    let doc = std.json.Doc.parse(text)?
+    let root = doc.root()
+    let count: u64 = match root.get("repo_count") {
+        .Some(n) => n.as_u64() ?? 0u64,
+        .None => 0u64,
+    }
+    let latest: str = match root.get("latest_push_date") {
+        .Some(n) => (n.as_str() ?? "").clone(),
+        .None => "",
+    }
+    (count, latest)
+}
+
 /// Home, about, research and 404 pages (bilingual).
-pub fn static_pages(base: str, project_count: u64) -> Vec<(str, str)> {
+pub fn static_pages(base: str, project_count: u64, repo_count: u64, latest: str) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = Vec.new<(str, str)>()
-    let home_en: str = "<section class=\"hero\"><p class=\"eyebrow\">Open-source research software for geochemistry and sedimentology</p><h1>Verifiable computation for geochemical data.</h1><p class=\"lede\">This site documents $project_count research software projects by beici-dev for geochemical and sedimentological data analysis, with explicit provenance, tests and documented limits.</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">Browse the projects</a> <a href=\"/research/\">Research direction →</a></p></section>"
-    let home_zh: str = "<section class=\"hero\"><p class=\"eyebrow\">面向地球化学与沉积学的开源研究软件</p><h1>可验证的地学计算</h1><p class=\"lede\">这里记录 beici-dev 开发的 $project_count 个研究软件项目，用于地球化学与沉积学数据分析，强调数字溯源、测试与适用边界。</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">浏览项目</a> <a href=\"/research/\">研究方向 →</a></p></section>"
+    let home_en: str = "<section class=\"hero\"><p class=\"eyebrow\">Open-source research software for geochemistry and sedimentology</p><h1>Verifiable computation for geochemical data.</h1><p class=\"lede\">This site documents $project_count research software projects by beici-dev for geochemical and sedimentological data analysis, with explicit provenance, tests and documented limits.</p><p class=\"activity mono\">$repo_count public repositories · last push $latest</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">Browse the projects</a> <a href=\"/research/\">Research direction →</a></p></section>"
+    let home_zh: str = "<section class=\"hero\"><p class=\"eyebrow\">面向地球化学与沉积学的开源研究软件</p><h1>可验证的地学计算</h1><p class=\"lede\">这里记录 beici-dev 开发的 $project_count 个研究软件项目，用于地球化学与沉积学数据分析，强调数字溯源、测试与适用边界。</p><p class=\"activity mono\">$repo_count 个公开仓库 · 最近推送 $latest</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">浏览项目</a> <a href=\"/research/\">研究方向 →</a></p></section>"
     out.push(("index.html", page("beici-dev", "Verifiable computation for geochemical data and models.", base, home_en, home_zh)))
 
     let about_en: str = "<section class=\"hero\"><h1>About</h1><p>beici-dev builds small, auditable research software for geochemistry, sedimentology and mineral prospectivity. Every result is expected to trace back to a result file, a method and a test.</p><p><a href=\"https://github.com/beici-dev\">GitHub profile</a> · <a href=\"/rss.xml\">RSS</a></p></section>"
@@ -196,7 +211,7 @@ pub fn copy_assets(src: str, out: str) -> u64 needs { std.sys.Fs } fails { std.s
 }
 
 /// Runs the full generation and returns the number of HTML pages written.
-pub fn build(c: Build) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+pub fn build(c: Build) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let base: str = if c.site.ends_with("/") { c.site.clone() } else { "${c.site}/" }
     let en_projects = load_docs("${c.content}/projects", "en")?
     let zh_projects = load_docs("${c.content}/projects-zh", "zh")?
@@ -230,7 +245,9 @@ pub fn build(c: Build) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.
     pages.push("notes/")
     written += 1u64
 
-    for (rel, html) in static_pages(base, en_projects.len()) {
+    let stats_text = std.sys.Fs.read_text("${c.content}/../data/repos.json")?
+    let (repo_count, latest) = repo_stats(stats_text)?
+    for (rel, html) in static_pages(base, en_projects.len(), repo_count, latest) {
         emit(c.out, rel, html)?
         if rel != "404.html" { pages.push(rel.clone()) }
         written += 1u64
@@ -253,6 +270,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     } catch {
         std.sys.IoError { .. } => 2u8,
         std.Malformed { .. } => 2u8,
+        std.json.Bad { .. } => 2u8,
         cli.Usage { message } => { std.sys.Stdio.eprintln(message); 2u8 },
     }
 }
@@ -263,4 +281,9 @@ test "project_page includes metadata and bilingual body" {
     let h = project_page(en, .Some(zh), "https://example.org/")
     assert h.contains("Audit layer") && h.contains("审计层") && h.contains("English.") && h.contains("中文。")
     assert h.contains("<dl class=\"meta\">")
+}
+
+test "repo_stats reads count and latest push date" {
+    let (n, d) = repo_stats("{\"repo_count\": 31, \"latest_push_date\": \"2026-12-25\", \"repos\": {}}")?
+    assert n == 31u64 && d == "2026-12-25"
 }

@@ -21,6 +21,17 @@ blood build -o blood-site-gen.exe
 ```
 Output: **20 HTML pages** (matching the Astro build) + `rss.xml` + `sitemap.xml` + static assets.
 
+## Traceable activity numbers
+The home page activity line (`31 public repositories · last push 2026-12-25`) is read from
+`data/repos.json` by `repo_stats()` in `main.blood` — no hardcoded counts. Refresh it with:
+
+```sh
+python3 scripts/sync_repos.py   # read-only `gh api user/repos`, public non-fork selection
+```
+
+The same refreshed `data/repos.json` is used by the original Astro site
+(`beici-dev.github.io/src/data/repos.json`), replacing its stale "28 · 2026-12-21" snapshot.
+
 ## Verification (2026-12-25)
 - `blood test` 4/4, `blood check` ok, `blood build` ok
 - `html-validate` on all 20 generated pages: **0 errors, 0 warnings**
