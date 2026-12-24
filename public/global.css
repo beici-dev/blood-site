@@ -377,15 +377,6 @@ h1 {
     0 0 26px rgba(0, 0, 0, 0.35),
     0 0 18px color-mix(in srgb, var(--accent) 10%, transparent);
 }
-.specimen::after {
-  content: "◆";
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font-size: 0.5rem;
-  color: var(--accent);
-  opacity: 0.7;
-}
 .specimen-head {
   display: flex;
   justify-content: space-between;
