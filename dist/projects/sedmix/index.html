@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>sedmix · beici-dev</title>
+    <meta name="description" content="Source-mixing inversion for sediments that combines elemental concentrations with isotope compositions.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="sedmix">
+    <meta property="og:description" content="Source-mixing inversion for sediments that combines elemental concentrations with isotope compositions.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/sedmix/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/sedmix/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/sedmix/","description":"Source-mixing inversion for sediments that combines elemental concentrations with isotope compositions."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>sedmix</h1><p class="tagline">Source-mixing inversion for sediments that combines elemental concentrations with isotope compositions.</p><dl class="meta"><dt>status</dt><dd>active</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>15</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/sedmix">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Sediments are mixtures of sources, and elemental concentrations and isotope compositions constrain the contributions differently. sedmix estimates source mass fractions from end-member compositions under simplex constraints.</p>
+<h2 id="mathematical-formulation">Mathematical formulation</h2>
+<p>For mass fractions <code>w</code> with <code>Σw = 1</code> and <code>w ≥ 0</code>, element concentrations mix linearly:</p>
+<pre><code>Σ_j w_j C_j = C_sample</code></pre>
+<p>Isotope compositions are weighted by <code>w_j C_j</code>:</p>
+<pre><code>δ_mix = Σ_j w_j C_j δ_j / Σ_j w_j C_j</code></pre>
+<p>For a given <code>δ_sample</code> this remains linear in <code>w</code>, so an exact least-squares solution under the simplex constraints is available without iteration. The common linear approximation <code>δ_mix = Σ w_j δ_j</code> is the special case in which all <code>C_j</code> are equal, and is available with <code>linear=True</code> for comparison. The solver enumerates active sets: for each subset of end-members it solves the KKT system with <code>Σw = 1</code>, checks non-negativity and retains the solution with the smallest residual.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-python">from sedmix import EndMember, solve, uncertainty
+
+sources = [
+    EndMember(&quot;river&quot;,  {&quot;Li&quot;: 30.0, &quot;d7Li&quot;: 5.0, &quot;Cd&quot;: 0.10, &quot;d114Cd&quot;: 0.2}),
+    EndMember(&quot;dust&quot;,   {&quot;Li&quot;: 60.0, &quot;d7Li&quot;: 0.0, &quot;Cd&quot;: 0.20, &quot;d114Cd&quot;: -0.1}),
+    EndMember(&quot;marine&quot;, {&quot;Li&quot;: 10.0, &quot;d7Li&quot;: 15.0, &quot;Cd&quot;: 0.05, &quot;d114Cd&quot;: 0.5}),
+]
+sample = {&quot;Li&quot;: 32.0, &quot;d7Li&quot;: 5.8, &quot;Cd&quot;: 0.11, &quot;d114Cd&quot;: 0.25}
+
+fit = solve(sample, sources)
+print(fit.weights, fit.rms)
+
+sigma = {&quot;Li&quot;: 1.0, &quot;d7Li&quot;: 0.2, &quot;Cd&quot;: 0.01, &quot;d114Cd&quot;: 0.02}
+print(uncertainty(sample, sources, sigma, n=200, seed=0))</code></pre>
+<h2 id="applications">Applications</h2>
+<p>The tool is intended for provenance studies of river, aeolian and marine sediments, for tracing the sources of mineral or elemental assemblages, and for assessing how sensitive a conclusion is to the choice of end-members.</p>
+<h2 id="limitations">Limitations</h2>
+<p>The result depends on the end-members. If they are wrong, the inversion is mathematically clean but geologically meaningless. It is not a geochronological method and does not infer transport pathways.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>sedmix</h1><p class="tagline">沉积物来源混合反演。</p><dl class="meta"><dt>状态</dt><dd>active</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>15</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/sedmix">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>沉积物是多个来源端元的混合。sedmix 做来源混合反演：给定端元与样品组成，估计各来源的贡献，并保留约束。</p>
+<h2>接口</h2>
+<pre><code class="language-python">from sedmix import EndMember, solve, uncertainty
+
+sources = [
+    EndMember(&quot;river&quot;,  {&quot;Li&quot;: 30.0, &quot;d7Li&quot;: 5.0, &quot;Cd&quot;: 0.10, &quot;d114Cd&quot;: 0.2}),
+    EndMember(&quot;dust&quot;,   {&quot;Li&quot;: 60.0, &quot;d7Li&quot;: 0.0, &quot;Cd&quot;: 0.20, &quot;d114Cd&quot;: -0.1}),
+    EndMember(&quot;marine&quot;, {&quot;Li&quot;: 10.0, &quot;d7Li&quot;: 15.0, &quot;Cd&quot;: 0.05, &quot;d114Cd&quot;: 0.5}),
+]
+sample = {&quot;Li&quot;: 32.0, &quot;d7Li&quot;: 5.8, &quot;Cd&quot;: 0.11, &quot;d114Cd&quot;: 0.25}
+
+fit = solve(sample, sources)          # fit.weights, fit.rms
+print(fit.weights)
+print(uncertainty(sample, sources, {&quot;Li&quot;: 1.0, &quot;d7Li&quot;: 0.2, &quot;Cd&quot;: 0.01, &quot;d114Cd&quot;: 0.02}, n=200, seed=0))</code></pre>
+<h2>混合方程</h2>
+<p>质量分数 <code>w</code> 满足 <code>Σw = 1</code>、<code>w ≥ 0</code>。元素按质量守恒线性混合：</p>
+<pre><code>Σ_j w_j C_j = C_sample</code></pre>
+<p>同位素 δ 值以 <code>w_j C_j</code> 为权重：</p>
+<pre><code>δ_mix = Σ_j w_j C_j δ_j / Σ_j w_j C_j</code></pre>
+<p>对给定 <code>δ_sample</code> 这仍是线性的，所以在单纯形约束下做精确最小二乘即可；<code>linear=True</code> 可退回常见的 <code>δ_mix = Σ w_j δ_j</code> 近似做对照。求解用有效集枚举，15 个测试覆盖权重回收、单纯形约束、锥外样品与蒙特卡洛可复现性。</p>
+<h2>应用场景</h2>
+<ul>
+<li>物源分析：河流、风尘、海洋沉积物的端元贡献。</li>
+<li>示踪矿物或元素组合的来源。</li>
+<li>校验端元选择对结果的影响。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>结果依赖端元是否合理；端元错了，反演只是数学上好看。</li>
+<li>不是年代学，也不直接给搬运路径。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/blood_site
+
+/blood-site-gen
+/blood-site-gen.exe

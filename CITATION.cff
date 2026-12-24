@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: blood-site
+message: Pure-Blood static site generator for the beici-dev research software site
+type: software
+authors:
+  - login: beici-dev
+license: MIT
+version: 0.1.0
+repository-code: https://github.com/beici-dev/blood-site
+url: https://beici-dev.github.io/blood-site/

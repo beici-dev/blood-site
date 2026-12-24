@@ -1,0 +1,6 @@
+Package {
+    name: "blood_site"
+    version: "0.1.0"
+    entry: "blood_site.main"
+    deps: [Dep { name: "md", source: .Blood }, Dep { name: "yaml", source: .Blood }]
+}

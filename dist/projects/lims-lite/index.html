@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>lims-lite · beici-dev</title>
+    <meta name="description" content="A local sample ledger for registration, chain of custody, batches, measurements and quality-control summaries.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="lims-lite">
+    <meta property="og:description" content="A local sample ledger for registration, chain of custody, batches, measurements and quality-control summaries.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/lims-lite/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/lims-lite/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/lims-lite/","description":"A local sample ledger for registration, chain of custody, batches, measurements and quality-control summaries."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>lims-lite</h1><p class="tagline">A local sample ledger for registration, chain of custody, batches, measurements and quality-control summaries.</p><dl class="meta"><dt>status</dt><dd>active</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>8</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/lims-lite">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Sample registries in small laboratories are often maintained in spreadsheets and correspondence. lims-lite provides a local, single-file ledger for sample registration, chain of custody, instrument batches, measurements, quality-control summaries and export.</p>
+<h2 id="implementation">Implementation</h2>
+<p>The ledger is a SQLite database with no runtime dependencies. Sample coordinates are stored in a separate table and excluded from export by default; they are included only with <code>--include-location</code>. Quality-control flags (<code>ok</code>, <code>duplicate</code>, <code>blank</code>, <code>crm</code>) are summarised per batch and analyte, and certified reference material results are reported with their mean and standard deviation.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">./lims init lab.db
+
+./lims sample lab.db --id S-001 --kind clay --lat 0.0 --lon 0.0 --region &quot;EXAMPLE&quot;
+./lims batch lab.db --instrument ICP-MS --standard &quot;NIST 610&quot; --operator me
+./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42 --unit ppm
+./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42.3 --unit ppm --qc crm
+./lims custody lab.db --sample S-001 --action registered --actor me
+
+./lims show lab.db --sample S-001
+./lims qc lab.db
+./lims export lab.db --out measurements.csv</code></pre>
+<p>Eight tests, all driven through the command-line interface, cover registration, export, quality control, chain of custody and a complete end-to-end workflow.</p>
+<h2 id="applications">Applications</h2>
+<p>The tool is intended for individual researchers or small groups that need a traceable local registry, for offline environments where no laboratory server is available, and as a data source for a later LIMS.</p>
+<h2 id="limitations">Limitations</h2>
+<p>It is not a web LIMS: there is no user system, access control, audit log or backup service. It does not manage file attachments or raw instrument data, performs no statistical testing, and is a single file that the user must back up.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>lims-lite</h1><p class="tagline">本地样品台账：编号、状态与记录的轻量方案。</p><dl class="meta"><dt>状态</dt><dd>active</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>8</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/lims-lite">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>实验室样品台账常常散在 Excel 和聊天记录里。lims-lite 是一个本地、轻量的样品台账：编号、状态与记录。</p>
+<h2>命令</h2>
+<pre><code class="language-bash">./lims init lab.db
+
+./lims sample lab.db --id S-001 --kind clay --lat 0.0 --lon 0.0 --region EXAMPLE
+./lims batch lab.db --instrument ICP-MS --standard &quot;NIST 610&quot; --operator me
+./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42 --unit ppm
+./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42.3 --unit ppm --qc crm
+./lims custody lab.db --sample S-001 --action registered --actor me
+
+./lims show lab.db --sample S-001
+./lims qc lab.db
+./lims export lab.db --out measurements.csv</code></pre>
+<p>坐标存在单独的 <code>sample_location</code> 表里，导出默认不含；只有显式 <code>--include-location</code> 才会带出。8 个测试（全部通过 CLI 子进程）覆盖登记、导出、QC、链式保管与一条端到端流程。</p>
+<h2>应用场景</h2>
+<ul>
+<li>个人或小组的样品编号与测试状态跟踪。</li>
+<li>离线环境（没有实验室服务器）时先记账。</li>
+<li>作为后续 LIMS 的数据源头。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>本地工具，不是多用户实验室 LIMS。</li>
+<li>不含权限、审计日志或仪器接口。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

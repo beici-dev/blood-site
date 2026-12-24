@@ -1,0 +1,188 @@
+/// HTML rendering for the Blood static site generator.
+/// Pure Blood: `pkg/md` renders Markdown bodies, templates emit accessible HTML5.
+namespace blood_site
+
+/// A content document: YAML-ish frontmatter fields + Markdown body.
+pub struct Doc {
+    pub slug: str,
+    pub lang: str,
+    pub fields: std.Map<str, str>,
+    pub body: str,
+}
+
+/// Reads one field, returning `fallback` when absent.
+pub fn field(d: Doc, key: str, fallback: str) -> str {
+    match d.fields.lookup(key) {
+        .Some(v) => v,
+        .None => fallback,
+    }
+}
+
+/// Strips a matching pair of outer quotes from a scalar.
+priv fn unquote(s: str) -> str {
+    let t: str = s.trim()
+    if t.len() >= 2u64 && (t.byte(0u64) == 34u8 || t.byte(0u64) == 39u8)
+        && t.byte(t.len() - 1u64) == t.byte(0u64) {
+        t[1u64..t.len() - 1u64].clone()
+    } else {
+        t
+    }
+}
+
+/// Parses `---` frontmatter followed by a Markdown body.
+pub fn parse_doc(text: str, slug: str, lang: str) -> Doc {
+    let fields: std.Map<str, str> = std.Map.new<str, str>()
+    let lines = text.lines()
+    let body_lines: Vec<str> = Vec.new<str>()
+    let in_fm: bool = false
+    let fm_done: bool = false
+    let i: u64 = 0u64
+    while i < lines.len() {
+        let line: str = lines[i]
+        if !in_fm && !fm_done && line.trim() == "---" {
+            in_fm = true
+        } else if in_fm && line.trim() == "---" {
+            in_fm = false
+            fm_done = true
+        } else if in_fm {
+            let pos: Option<u64> = try { .Some(line.find(":")?) } catch { std.NotFound { .. } => .None }
+            if pos is .Some(p) {
+                let k: str = line[0u64..p].trim().clone()
+                let v: str = unquote(line[p + 1u64..line.len()])
+                fields.insert(k, v)
+            }
+        } else {
+            body_lines.push(line.clone())
+        }
+        i += 1u64
+    }
+    let body: str = ""
+    for l in body_lines { body.push(l); body.push("\n") }
+    Doc { slug: slug.clone(), lang: lang.clone(), fields, body }
+}
+
+/// Escapes the five HTML text/attribute metacharacters, passing UTF-8 bytes through.
+pub fn esc(s: str) -> str {
+    let buf: std.bytes.Bytes = std.bytes.Bytes.new()
+    for i in 0..s.len() {
+        let c: u8 = s.byte(i)
+        if c == 38u8 { buf.push_str("&amp;") }
+        else if c == 60u8 { buf.push_str("&lt;") }
+        else if c == 62u8 { buf.push_str("&gt;") }
+        else if c == 34u8 { buf.push_str("&quot;") }
+        else if c == 39u8 { buf.push_str("&#39;") }
+        else { buf.push_byte(c) }
+    }
+    buf.to_str() ?? ""
+}
+
+/// Renders the Markdown body of a doc to an HTML fragment.
+pub fn render_body(d: Doc) -> str {
+    md.to_html(d.body)
+}
+
+/// Full bilingual HTML5 page with skip link, navigation, SEO and theme/lang toggles.
+pub fn page(title: str, description: str, url: str, body_en: str, body_zh: str) -> str {
+    let suffix: str = " · beici-dev"
+    let cut: u64 = title.floor_char_boundary(70u64 - suffix.len())
+    let plain: str = if title.len() + suffix.len() > 70u64 {
+        "${title[0u64..cut]}…"
+    } else {
+        "$title$suffix"
+    }
+    let t: str = esc(title)
+    let d: str = esc(description)
+    let u: str = esc(url)
+    let ld: str = "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"beici-dev\",\"url\":\"$u\",\"description\":\"$d\"}"
+    """
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>$plain</title>
+    <meta name="description" content="$d">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="$t">
+    <meta property="og:description" content="$d">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="$u">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="$u">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">$ld</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en">$body_en</div>
+      <div class="lang-zh" lang="zh">$body_zh</div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>
+"""
+}
+
+test "parse_doc reads frontmatter and body" {
+    let d = parse_doc("---\ntitle: assay\nfeatured: true\norder: 1\n---\n\n## Context\n\nText.", "assay", "en")
+    assert field(d, "title", "") == "assay"
+    assert field(d, "featured", "") == "true"
+    assert field(d, "order", "") == "1"
+    assert d.body.contains("## Context")
+}
+
+test "esc escapes HTML metacharacters" {
+    assert esc("<a & \"b\">") == "&lt;a &amp; &quot;b&quot;&gt;"
+}
+
+test "page emits skip link and both language bodies" {
+    let h = page("Home", "desc", "https://beici-dev.github.io/blood-site/", "<p>Hello</p>", "<p>你好</p>")
+    assert h.contains("Skip to content") && h.contains("<p>Hello</p>") && h.contains("<p>你好</p>")
+    assert h.contains("rel=\"canonical\"") && h.contains("application/ld+json")
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>cd-isotope · beici-dev</title>
+    <meta name="description" content="A testable skeleton for cadmium double-spike reduction.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="cd-isotope">
+    <meta property="og:description" content="A testable skeleton for cadmium double-spike reduction.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/cd-isotope/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/cd-isotope/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/cd-isotope/","description":"A testable skeleton for cadmium double-spike reduction."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>cd-isotope</h1><p class="tagline">A testable skeleton for cadmium double-spike reduction.</p><dl class="meta"><dt>status</dt><dd>toolkit</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>14</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/cd-isotope">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Cadmium has several stable isotopes, and double-spike reduction is the standard route to mass-bias-corrected ratios. The reduction is easy to perform once in a spreadsheet and difficult to reproduce later. cd-isotope provides a testable skeleton in which the raw ratios, the double-spike composition and the fractionation correction are explicit steps rather than ad hoc cells.</p>
+<h2 id="implementation">Implementation</h2>
+<p>The repository contains the reduction steps and fourteen tests that cover the individual steps and their boundary conditions.</p>
+<h2 id="applications">Applications</h2>
+<p>The project is intended for teaching and reproducing cadmium isotope reduction, as a starting point for other double-spike systems, and as a check of the denominators, exponents and mass-bias parameters used in a reduction.</p>
+<h2 id="limitations">Limitations</h2>
+<p>It is a skeleton rather than a production reduction package. It does not control the instrument, integrate peaks, or replace the reference materials and laboratory calibration required for real samples.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>cd-isotope</h1><p class="tagline">Cd 双稀释剂约简骨架。</p><dl class="meta"><dt>状态</dt><dd>toolkit</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>14</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/cd-isotope">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>Cd 同位素双稀释剂约简的骨架：把原始比值、稀释剂配比与仪器分馏校正组织成可测试的步骤，而不是一张一次性表格。</p>
+<h2>使用</h2>
+<p>见仓库 README 的示例与 <code>tests/</code>；14 个测试覆盖约简步骤与边界情况。</p>
+<h2>应用场景</h2>
+<ul>
+<li>Cd 同位素比值约简的教学与复现。</li>
+<li>扩展到其他双稀释剂体系时作为骨架。</li>
+<li>检查约简中的分母、指数与质量偏倚参数。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>是骨架，不是完整的产线约简软件。</li>
+<li>不包含仪器控制或峰积分。</li>
+<li>真实样品约简仍需要标准物质与实验室校准。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

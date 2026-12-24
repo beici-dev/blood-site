@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>beici-core · beici-dev</title>
+    <meta name="description" content="A shared core for data models, units, provenance, export and uncertainty propagation across the beici tools.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="beici-core">
+    <meta property="og:description" content="A shared core for data models, units, provenance, export and uncertainty propagation across the beici tools.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/beici-core/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/beici-core/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/beici-core/","description":"A shared core for data models, units, provenance, export and uncertainty propagation across the beici tools."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>beici-core</h1><p class="tagline">A shared core for data models, units, provenance, export and uncertainty propagation across the beici tools.</p><dl class="meta"><dt>status</dt><dd>toolkit</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>15</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/beici-core">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Independent geoscience tools tend to reimplement input and output, unit handling, error handling and export, which produces inconsistent behaviour across a project. beici-core extracts the shared layer: a <code>Sample → Measurement → Result</code> data model, explicit units and dimensional conversion, provenance objects (instrument, reference material, calibration batch, code commit), CSV/JSON/LaTeX export, and Monte Carlo uncertainty propagation.</p>
+<h2 id="implementation">Implementation</h2>
+<p>A <code>Measurement</code> carries an analyte, a quantity with an explicit unit, a provenance record, an uncertainty and a limit of detection. Quantities convert between compatible units and raise on incompatible dimensions. <code>propagate</code> evaluates a derived quantity by Monte Carlo and returns the median, standard deviation and the number of dropped samples, so that a truncated distribution is visible in the result.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-python">from beici_core import Measurement, Provenance, Sample, unit, to_csv
+
+sample = Sample(id=&quot;S-001&quot;, kind=&quot;marine sediment&quot;)
+m = Measurement(
+    sample=sample,
+    analyte=&quot;Li&quot;,
+    quantity=unit(&quot;ppm&quot;).quantity(42.0),
+    provenance=Provenance(instrument=&quot;ICP-MS&quot;, standard=&quot;NIST 610&quot;,
+                          calibration_batch=&quot;2026-12-A&quot;, commit=&quot;abc1234&quot;),
+    uncertainty=1.2,
+    lod=0.5,
+)
+print(m.quantity.to(&quot;wt%&quot;).value)   # 0.0042
+to_csv([m], &quot;out.csv&quot;)</code></pre>
+<pre><code class="language-python">from beici_core import propagate
+
+out = propagate(lambda li: li * 2, {&quot;li&quot;: 42.0}, {&quot;li&quot;: 1.2}, n=10000, seed=0)
+print(out.p50, out.sigma, out.n_dropped)</code></pre>
+<h2 id="applications">Applications</h2>
+<p>The library is intended for instrument data ingestion, in which units, detection limits, reference materials and calibration batches are recorded together; for manuscript tables exported from a single source rather than transcribed; for uncertainty intervals of derived geochemical quantities; and as a common substrate for the other beici projects.</p>
+<h2 id="limitations">Limitations</h2>
+<p>It is a shared core rather than a complete laboratory information-management system. Provenance records who produced a value; it does not establish that the value is correct.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>beici-core</h1><p class="tagline">共享的最小核心：数据模型、单位、溯源、导出与不确定度。</p><dl class="meta"><dt>状态</dt><dd>toolkit</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>15</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/beici-core">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>多个地学工具各自实现 I/O、单位、错误处理与导出，重复且容易不一致。beici-core 把这些共享层抽出来：<code>Sample → Measurement → Result</code> 数据模型、显式单位与量纲转换、溯源对象（仪器、标准物质、校准批次、代码提交哈希）、CSV/JSON/LaTeX 导出，以及不确定度传播。</p>
+<h2>使用</h2>
+<pre><code class="language-python">from beici_core import Measurement, Provenance, Sample, unit, to_csv
+
+sample = Sample(id=&quot;S-001&quot;, kind=&quot;marine sediment&quot;)
+m = Measurement(
+    sample=sample,
+    analyte=&quot;Li&quot;,
+    quantity=unit(&quot;ppm&quot;).quantity(42.0),
+    provenance=Provenance(instrument=&quot;ICP-MS&quot;, standard=&quot;NIST 610&quot;,
+                          calibration_batch=&quot;2026-12-A&quot;, commit=&quot;abc1234&quot;),
+    uncertainty=1.2,
+    lod=0.5,
+)
+print(m.quantity.to(&quot;wt%&quot;).value)   # 0.0042
+to_csv([m], &quot;out.csv&quot;)</code></pre>
+<p>不确定度传播：</p>
+<pre><code class="language-python">from beici_core import propagate
+
+out = propagate(lambda li: li * 2, {&quot;li&quot;: 42.0}, {&quot;li&quot;: 1.2}, n=10000, seed=0)
+print(out.p50, out.sigma, out.n_dropped)</code></pre>
+<h2>应用场景</h2>
+<ul>
+<li>仪器数据入库：单位、检出限、标准物质、校准批次一次记全。</li>
+<li>论文表格：从同一份 Measurement 导出 CSV / LaTeX，避免手抄。</li>
+<li>Monte Carlo 不确定度：派生值的区间与丢弃样本数一起报告。</li>
+<li>其他仓库的共享底座。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>它是共享核心，不是完整的实验室信息管理系统。</li>
+<li>溯源记录的是“谁产生了这个数”，不判断数据是否合理。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

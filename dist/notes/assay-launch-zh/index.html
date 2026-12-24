@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>所有人都在帮 agent 写论文，没人管数字对…</title>
+    <meta name="description" content="产出不是瓶颈，可信度才是：Assay 把四个可验证工具编成一条会拒绝出稿的流程。">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="所有人都在帮 agent 写论文，没人管数字对不对">
+    <meta property="og:description" content="产出不是瓶颈，可信度才是：Assay 把四个可验证工具编成一条会拒绝出稿的流程。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/notes/assay-launch-zh/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/notes/assay-launch-zh/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/notes/assay-launch-zh/","description":"产出不是瓶颈，可信度才是：Assay 把四个可验证工具编成一条会拒绝出稿的流程。"}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"></div>
+      <div class="lang-zh" lang="zh"><article class="note" lang="zh"><h1>所有人都在帮 agent 写论文，没人管数字对不对</h1><p class="tagline">产出不是瓶颈，可信度才是：Assay 把四个可验证工具编成一条会拒绝出稿的流程。</p><p>2026 年的开源圈，最热闹的三件事是：agent harness、skills 生态、垂直 agent。它们在做同一件事——让 AI 产出更多。</p>
+<p>但产出已经不是瓶颈了。可信度才是。</p>
+<p>一个数字可以完美地来自某个结果文件，却仍然误导读者：</p>
+<ul>
+<li>它可能是从旧日志复制来的，四舍五入后与当前结果差一个有效位；</li>
+<li>它可能算术正确，但不说切分方式：在空间自相关数据上，同一份数据随机切分给 0.931，分块切分给 0.881；</li>
+<li>它可能被 LLM 裁判打了一个不可复现的分数；</li>
+<li>失败的超时调用可能被悄悄从分母里删掉，报出来的分数比真实的好。</li>
+</ul>
+<p>这些不是“不会算”的错误，而是<strong>报告链条上的断点</strong>。</p>
+<h2>一个会拒绝出稿的科研栈</h2>
+<p>我做了 Assay：一个编排层，把四个独立的可验证工具串成一条流程，输出统一的 verdict。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>claimforge</td>
+<td>数字闸门：正文每个小数必须由命名槽位从结果文件渲染</td>
+</tr>
+<tr>
+<td>sciagent</td>
+<td>手稿审计：数字溯源 + claim 规则</td>
+</tr>
+<tr>
+<td>geoveribench</td>
+<td>确定性基准：地学微任务，无 LLM 裁判</td>
+</tr>
+<tr>
+<td>op1-pipeline</td>
+<td>研究流水线：阶段状态与闸门</td>
+</tr>
+</tbody>
+</table>
+<p>核心主张只有一句：<strong>可验证的科研流程不是「更快地产生结果」，而是「在数字没有出处时拒绝产生结果」。</strong></p>
+<h2>三个真实结果</h2>
+<ol>
+<li><strong>演示论文</strong>：真实工具链给出 PASS。值得记录的是第一次运行——审计器拒绝了手稿，理由是“报告了 AUC 但没有说明验证方式”。补全后才通过。先拒绝，再放行。</li>
+<li><strong>审计基准</strong>（14 个案例，测“该不该拒绝”）：参考审计器 5/5 捕获拒绝案例、0 漏掉，但只有 11/14 完全一致。两个误杀是已知的规则粗糙之处：年份、解释器版本、URL 里的数字会被当成未溯源数字；短破折号写成的区间不被识别。案例不删，记成已知问题。</li>
+<li><strong>一个 26 阶段的真实研究项目</strong>：数字闸门、claim 审计、阶段状态三阶段全部 PASS。</li>
+</ol>
+<h2>诚实的部分</h2>
+<ul>
+<li>14 个案例只够验证协议，不够给审计器排名；</li>
+<li>claim 规则目前只匹配英文措辞；</li>
+<li>规则、案例和审计器出自同一作者，这是自评，需要外部审计器或独立团队复核；</li>
+<li>闸门只证明<strong>出处</strong>，不证明<strong>真实性</strong>。</li>
+</ul>
+<h2>给谁用</h2>
+<p>写论文的研究者、做 AI 研究工具的人、任何希望论文里的数字可以被核查的人。</p>
+<p>仓库：https://github.com/beici-dev/assay</p>
+<p>欢迎贡献审计案例：一个该拒绝却漏掉的手稿，比一个漂亮的功能更有价值。</p>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

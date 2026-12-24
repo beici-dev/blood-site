@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>clay-xrd · beici-dev</title>
+    <meta name="description" content="Peak identification and mineral interpretation for clay X-ray diffraction patterns.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="clay-xrd">
+    <meta property="og:description" content="Peak identification and mineral interpretation for clay X-ray diffraction patterns.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/clay-xrd/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/clay-xrd/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/clay-xrd/","description":"Peak identification and mineral interpretation for clay X-ray diffraction patterns."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>clay-xrd</h1><p class="tagline">Peak identification and mineral interpretation for clay X-ray diffraction patterns.</p><dl class="meta"><dt>status</dt><dd>active</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>19</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/clay-xrd">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Clay minerals give overlapping reflections, and identification from an oriented mount depends on d-spacing, sample treatment (air-dried, ethylene glycol, heated) and relative intensities. Manual interpretation is slow and operator-dependent. clay-xrd implements peak detection, d-spacing conversion and phase matching as separate, testable steps.</p>
+<h2 id="implementation">Implementation</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_spacing(two_theta)</code></td>
+<td>Bragg&#39;s law for Cu Kα: 2θ to d</td>
+</tr>
+<tr>
+<td><code>two_theta_from_d(d)</code></td>
+<td>The inverse conversion</td>
+</tr>
+<tr>
+<td><code>find_peaks(x, y, min_prominence=0.02)</code></td>
+<td>Local maxima with prominence filtering</td>
+</tr>
+<tr>
+<td><code>identify(d_values, treatment)</code></td>
+<td>Match against reference spacings (air, glycol, heated)</td>
+</tr>
+<tr>
+<td><code>smectite_expansion(air_d, glycol_d)</code></td>
+<td>Peak shift after ethylene glycol treatment</td>
+</tr>
+<tr>
+<td><code>classify_treatment(air_d, glycol_d, heated_d)</code></td>
+<td>Mineral interpretation from the three treatments, with a confidence level</td>
+</tr>
+</tbody>
+</table>
+<p>A synthetic pattern with peaks at 15, 10, 7.15, 4.26 and 3.34 Å is recovered by the test suite, which also verifies the resulting mineral assignment. Nineteen tests cover peak positions, conversion, expansion behaviour, treatment-combination logic and this end-to-end case.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">python3 -m clay_xrd pattern.csv --treatment glycol</code></pre>
+<pre><code class="language-bash"># Compare air-dried, glycolated and heated patterns in one run
+python3 -m clay_xrd air.csv --glycol glycol.csv --heated heated.csv</code></pre>
+<p>The CSV file requires two columns, <code>two_theta,intensity</code>.</p>
+<pre><code class="language-python">from clay_xrd import find_peaks, identify, smectite_expansion
+
+peaks = find_peaks(two_theta, intensity)
+print([(p.d, p.prominence) for p in peaks])
+print(identify([p.d for p in peaks], &quot;air&quot;))
+print(smectite_expansion([15.0, 10.0], [17.0, 10.0]))  # 2.0</code></pre>
+<h2 id="applications">Applications</h2>
+<p>The package is used for phase identification on oriented, glycolated and heated mounts, for screening large sample sets before quantitative analysis such as Rietveld refinement, and in combination with coda-lite when mineral proportions are treated as compositional data.</p>
+<h2 id="intended-users">Intended users</h2>
+<p>The package is written for graduate students beginning work in clay mineralogy, for undergraduates entering a laboratory, and for non-specialists who need to review a clay XRD interpretation. It supports a defensible routine interpretation under the three standard treatments, makes the evidence and confidence of each conclusion explicit, and indicates when expert review is required. It does not replace training in sample preparation or instrument operation, quantitative phase analysis, or the judgement of an experienced mineralogist.</p>
+<h2 id="limitations">Limitations</h2>
+<p>The method is not quantitative: it performs no Rietveld refinement, full-pattern fitting or relative abundance estimation. Reference d-spacings are common indicative values rather than an exhaustive IMA list, and the 7 Å ambiguity between kaolinite and chlorite requires heated treatment. Instrument zero offset, sample displacement and preferred orientation are not corrected, and prominence is an approximation.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>clay-xrd</h1><p class="tagline">黏土 XRD 峰识别：从图谱到矿物相。</p><dl class="meta"><dt>状态</dt><dd>active</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>19</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/clay-xrd">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>黏土 XRD 图谱峰多、重叠严重，手工识别慢且依赖经验。clay-xrd 把峰识别做成可测试的步骤，输出候选矿物相与置信信息。</p>
+<h2>接口</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_spacing(two_theta)</code></td>
+<td>Bragg 定律（Cu Kα）：2θ → d 值</td>
+</tr>
+<tr>
+<td><code>two_theta_from_d(d)</code></td>
+<td>反向换算</td>
+</tr>
+<tr>
+<td><code>find_peaks(x, y, min_prominence=0.02)</code></td>
+<td>局部极大值 + prominence 过滤</td>
+</tr>
+<tr>
+<td><code>identify(d_values, treatment)</code></td>
+<td>按参考表匹配（air / glycol / heated）</td>
+</tr>
+<tr>
+<td><code>smectite_expansion(air_d, glycol_d)</code></td>
+<td>乙二醇处理前后的峰移</td>
+</tr>
+<tr>
+<td><code>classify_treatment(air_d, glycol_d, heated_d)</code></td>
+<td>三种处理的组合判读（膨胀 / 收缩 / 稳定峰），带置信度</td>
+</tr>
+</tbody>
+</table>
+<p>合成图谱的峰回收写在测试里：给定 15 / 10 / 7.15 / 4.26 / 3.34 Å 的峰，<code>find_peaks</code> 能找回它们，<code>identify</code> 能给出 smectite、illite、kaolinite、quartz。19 个测试覆盖峰位、换算、膨胀判断、处理组合与这条端到端路径。</p>
+<p>命令行可一次比较三份图谱（主文件视为空气干燥）：</p>
+<pre><code class="language-bash">python3 -m clay_xrd air.csv --glycol glycol.csv --heated heated.csv</code></pre>
+<h2>应用场景</h2>
+<ul>
+<li>定向片、乙二醇饱和片、加热片的矿物相识别。</li>
+<li>批量样品的初步筛选，再交给定量方法（如 Rietveld）。</li>
+<li>与 coda-lite 联用，把矿物组成当作成分数据处理。</li>
+</ul>
+<h2>面向谁</h2>
+<p>面向零基础入门黏土矿物学的研究生、刚进实验室的本科生，以及需要复核黏土 XRD 判读的非专业人员。它能支撑三处理下的常规判读，把每个结论的证据与置信度写清楚，并提示何时需要专家复核；它不替代样品制备与仪器训练、定量物相分析，也不替代岩矿专家的判断。</p>
+<h2>边界</h2>
+<ul>
+<li>峰识别不是定量；重叠峰与择优取向仍需专家判断。</li>
+<li>需要合理的图谱预处理（背景、峰形）。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

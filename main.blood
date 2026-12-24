@@ -1,0 +1,266 @@
+/// `blood-site`: pure-Blood static site generator for beici-dev.github.io.
+/// Replaces the Astro/Node toolchain with `pkg/md` + standard-library Fs/CLI.
+/// Usage: blood-site-gen [--content DIR] [--out DIR] [--site URL]
+namespace blood_site
+
+@derive(cli.Command)
+@cli.Command(name: "blood-site", about: "Pure-Blood static site generator")
+pub struct Build {
+    @cli.Command(help: "Content directory with projects/, projects-zh/, notes/, notes-zh/")
+    pub content: str = "content",
+    @cli.Command(help: "Output directory for static HTML")
+    pub out: str = "dist",
+    @cli.Command(help: "Canonical site base URL")
+    pub site: str = "https://beici-dev.github.io/blood-site/",
+}
+
+/// Loads every `*.md` in a content subdirectory.
+pub fn load_docs(dir: str, lang: str) -> Vec<Doc> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let docs: Vec<Doc> = Vec.new<Doc>()
+    for e in std.sys.Fs.list(dir)? {
+        let name: str = e.name.clone()
+        if name.ends_with(".md") {
+            let text = std.sys.Fs.read_text("${dir}/${name}")?
+            let slug: str = name[0u64..name.len() - 3u64].clone()
+            docs.push(parse_doc(text, slug, lang))
+        }
+    }
+    docs
+}
+
+/// Finds a doc by slug in a list.
+pub fn find_doc(docs: Vec<Doc>, slug: str) -> Option<Doc> {
+    for d in docs {
+        if d.slug == slug { return .Some(d.clone()) }
+    }
+    .None
+}
+
+/// Writes one static file, creating parent directories as needed.
+pub fn emit(out: str, rel: str, content: str) -> () needs { std.sys.Fs } fails { std.sys.IoError } {
+    let target: str = "${out}/${rel}"
+    let parent: str = std.path.parent(target) ?? out
+    std.sys.Fs.make_dir_all(parent)?
+    std.sys.write_text(target, content)?
+}
+
+/// Renders one project page (EN + ZH bodies, frontmatter metadata).
+pub fn project_page(en: Doc, zh: Option<Doc>, base: str) -> str {
+    let title: str = field(en, "title", en.slug)
+    let tagline: str = field(en, "tagline", "")
+    let tagline_zh: str = match zh {
+        .Some(z) => field(z, "tagline", tagline),
+        .None => tagline,
+    }
+    let repo: str = field(en, "repo", "")
+    let version: str = field(en, "version", "")
+    let doi: str = field(en, "doi", "")
+    let status: str = field(en, "status", "active")
+    let tests: str = field(en, "tests", "")
+    let lang: str = field(en, "language", "Python")
+    let meta_en: str = "<dl class=\"meta\"><dt>status</dt><dd>$status</dd><dt>language</dt><dd>$lang</dd><dt>version</dt><dd>$version</dd><dt>doi</dt><dd>$doi</dd><dt>tests</dt><dd>$tests</dd><dt>source</dt><dd><a href=\"$repo\">github</a></dd></dl>"
+    let meta_zh: str = "<dl class=\"meta\"><dt>状态</dt><dd>$status</dd><dt>语言</dt><dd>$lang</dd><dt>版本</dt><dd>$version</dd><dt>DOI</dt><dd>$doi</dd><dt>测试</dt><dd>$tests</dd><dt>源码</dt><dd><a href=\"$repo\">github</a></dd></dl>"
+    let body_en: str = "<article class=\"project\"><h1>$title</h1><p class=\"tagline\">$tagline</p>$meta_en${render_body(en)}</article>"
+    let body_zh: str = match zh {
+        .Some(z) => {
+            let zt: str = field(z, "title", title)
+            "<article class=\"project\" lang=\"zh\"><h1>$zt</h1><p class=\"tagline\">$tagline_zh</p>$meta_zh${render_body(z)}</article>"
+        },
+        .None => "",
+    }
+    page(title, tagline, "${base}projects/${en.slug}/", body_en, body_zh)
+}
+
+/// Renders the projects index with bilingual cards.
+pub fn projects_index(en_docs: Vec<Doc>, zh_docs: Vec<Doc>, base: str) -> str {
+    let cards_en: str = ""
+    let cards_zh: str = ""
+    for d in en_docs {
+        let title: str = esc(field(d, "title", d.slug))
+        let tag: str = esc(field(d, "tagline", ""))
+        let slug: str = esc(d.slug)
+        let status: str = esc(field(d, "status", "active"))
+        cards_en.push("<li><a href=\"/projects/$slug/\">$title</a> <span class=\"mono\">$status</span><p>$tag</p></li>")
+        let ztag: str = match find_doc(zh_docs, d.slug) {
+            .Some(z) => esc(field(z, "tagline", "")),
+            .None => tag,
+        }
+        cards_zh.push("<li><a href=\"/projects/$slug/\">$title</a> <span class=\"mono\">$status</span><p>$ztag</p></li>")
+    }
+    let en: str = "<section class=\"hero\"><h1>Projects</h1><p>Verifiable research software for geochemistry and sedimentology.</p></section><ul class=\"cards\">$cards_en</ul>"
+    let zh: str = "<section class=\"hero\"><h1>项目</h1><p>面向地球化学与沉积学的开源研究软件，每个项目均写明用途、边界与复现条件。</p></section><ul class=\"cards\">$cards_zh</ul>"
+    page("Projects", "Open-source research software for geochemistry and sedimentology.", "${base}projects/", en, zh)
+}
+
+/// Renders the notes index and one note page.
+pub fn notes_index(en_docs: Vec<Doc>, zh_docs: Vec<Doc>, base: str) -> str {
+    let list_en: str = ""
+    let list_zh: str = ""
+    for d in en_docs {
+        let title: str = esc(field(d, "title", d.slug))
+        let slug: str = esc(d.slug)
+        let summary: str = esc(field(d, "summary", ""))
+        list_en.push("<li><a href=\"/notes/$slug/\">$title</a><p>$summary</p></li>")
+    }
+    for d in zh_docs {
+        let title: str = esc(field(d, "title", d.slug))
+        let slug: str = esc(d.slug)
+        let summary: str = esc(field(d, "summary", ""))
+        list_zh.push("<li><a href=\"/notes/$slug/\">$title</a><p>$summary</p></li>")
+    }
+    let en: str = "<section class=\"hero\"><h1>Notes</h1></section><ul class=\"cards\">$list_en</ul>"
+    let zh: str = "<section class=\"hero\"><h1>笔记</h1></section><ul class=\"cards\">$list_zh</ul>"
+    page("Notes", "Technical notes on research software and verifiable computation.", "${base}notes/", en, zh)
+}
+
+pub fn note_page(d: Doc, base: str) -> str {
+    let title: str = field(d, "title", d.slug)
+    let summary: str = field(d, "summary", "")
+    let body: str = "<article class=\"note\"><h1>$title</h1><p class=\"tagline\">$summary</p>${render_body(d)}</article>"
+    page(title, summary, "${base}notes/${d.slug}/", body, "")
+}
+
+pub fn note_page_zh(d: Doc, base: str) -> str {
+    let title: str = field(d, "title", d.slug)
+    let summary: str = field(d, "summary", "")
+    let body: str = "<article class=\"note\" lang=\"zh\"><h1>$title</h1><p class=\"tagline\">$summary</p>${render_body(d)}</article>"
+    page(title, summary, "${base}notes/${d.slug}/", "", body)
+}
+
+/// Home, about, research and 404 pages (bilingual).
+pub fn static_pages(base: str, project_count: u64) -> Vec<(str, str)> {
+    let out: Vec<(str, str)> = Vec.new<(str, str)>()
+    let home_en: str = "<section class=\"hero\"><p class=\"eyebrow\">Open-source research software for geochemistry and sedimentology</p><h1>Verifiable computation for geochemical data.</h1><p class=\"lede\">This site documents $project_count research software projects by beici-dev for geochemical and sedimentological data analysis, with explicit provenance, tests and documented limits.</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">Browse the projects</a> <a href=\"/research/\">Research direction →</a></p></section>"
+    let home_zh: str = "<section class=\"hero\"><p class=\"eyebrow\">面向地球化学与沉积学的开源研究软件</p><h1>可验证的地学计算</h1><p class=\"lede\">这里记录 beici-dev 开发的 $project_count 个研究软件项目，用于地球化学与沉积学数据分析，强调数字溯源、测试与适用边界。</p><p class=\"hero-links\"><a class=\"button\" href=\"/projects/\">浏览项目</a> <a href=\"/research/\">研究方向 →</a></p></section>"
+    out.push(("index.html", page("beici-dev", "Verifiable computation for geochemical data and models.", base, home_en, home_zh)))
+
+    let about_en: str = "<section class=\"hero\"><h1>About</h1><p>beici-dev builds small, auditable research software for geochemistry, sedimentology and mineral prospectivity. Every result is expected to trace back to a result file, a method and a test.</p><p><a href=\"https://github.com/beici-dev\">GitHub profile</a> · <a href=\"/rss.xml\">RSS</a></p></section>"
+    let about_zh: str = "<section class=\"hero\"><h1>关于</h1><p>beici-dev 开发面向地球化学、沉积学与矿产预测的小型可审计研究软件；每个数字都应能追溯到结果文件、方法与测试。</p></section>"
+    out.push(("about/index.html", page("About", "About beici-dev and the provenance standard.", "${base}about/", about_en, about_zh)))
+
+    let res_en: str = "<section class=\"hero\"><h1>Research direction</h1><p>Compositional data analysis, spatial cross-validation, isotope data reduction, literature compilation and manuscript number provenance — linked by a single rule: no unreproducible number.</p></section>"
+    let res_zh: str = "<section class=\"hero\"><h1>研究方向</h1><p>成分数据分析、空间交叉验证、同位素数据归约、文献汇编与手稿数字溯源，共同遵循一条规则：不出现不可复现的数字。</p></section>"
+    out.push(("research/index.html", page("Research", "Research direction and methods.", "${base}research/", res_en, res_zh)))
+
+    let e404: str = "<section class=\"hero\"><h1>404</h1><p class=\"lang-en\">Page not found. <a href=\"/\">Return home</a>.</p><p class=\"lang-zh\">页面不存在。<a href=\"/\">返回首页</a>。</p></section>"
+    out.push(("404.html", page("404", "Page not found.", "${base}404.html", e404, "")))
+    out
+}
+
+/// Builds RSS 2.0 and a sitemap for all generated HTML pages.
+pub fn feeds(base: str, notes_en: Vec<Doc>, notes_zh: Vec<Doc>, pages: Vec<str>) -> (str, str) {
+    let items: str = ""
+    for d in notes_en {
+        let tname: str = field(d, "title", d.slug)
+        let title: str = esc("[EN] $tname")
+        let desc: str = esc(field(d, "summary", ""))
+        let link: str = "${base}notes/${d.slug}/"
+        items.push("<item><title>$title</title><link>$link</link><guid>$link</guid><description>$desc</description><category>English</category></item>")
+    }
+    for d in notes_zh {
+        let tname: str = field(d, "title", d.slug)
+        let title: str = esc("[ZH] $tname")
+        let desc: str = esc(field(d, "summary", ""))
+        let link: str = "${base}notes/${d.slug}/"
+        items.push("<item><title>$title</title><link>$link</link><guid>$link</guid><description>$desc</description><category>Chinese</category></item>")
+    }
+    let rss: str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel><title>beici-dev · notes</title><link>$base</link><description>Technical notes on research software, geochemical data and verifiable computation.</description>$items</channel></rss>\n"
+    let urls: str = ""
+    for p in pages {
+        urls.push("  <url><loc>${base}${p}</loc></url>\n")
+    }
+    let sitemap: str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$urls</urlset>\n"
+    (rss, sitemap)
+}
+
+/// Copies static assets from `public/` into `out/` recursively.
+pub fn copy_assets(src: str, out: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let count: u64 = 0u64
+    for e in std.sys.Fs.list(src)? {
+        let name: str = e.name.clone()
+        let from: str = "${src}/${name}"
+        let to: str = "${out}/${name}"
+        match e.kind {
+            std.sys.FileKind.Dir => {
+                std.sys.Fs.make_dir_all(to)?
+                count += copy_assets(from, to)?
+            },
+            _ => {
+                let bytes = std.sys.Fs.read(from)?
+                std.sys.Fs.write(to, bytes)?
+                count += 1u64
+            },
+        }
+    }
+    count
+}
+
+/// Runs the full generation and returns the number of HTML pages written.
+pub fn build(c: Build) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let base: str = if c.site.ends_with("/") { c.site.clone() } else { "${c.site}/" }
+    let en_projects = load_docs("${c.content}/projects", "en")?
+    let zh_projects = load_docs("${c.content}/projects-zh", "zh")?
+    let en_notes = load_docs("${c.content}/notes", "en")?
+    let zh_notes = load_docs("${c.content}/notes-zh", "zh")?
+    std.sys.Fs.make_dir_all(c.out)?
+    let written: u64 = 0u64
+    let pages: Vec<str> = Vec.new<str>()
+
+    for d in en_projects {
+        let zh = find_doc(zh_projects, d.slug)
+        emit(c.out, "projects/${d.slug}/index.html", project_page(d, zh, base))?
+        pages.push("projects/${d.slug}/")
+        written += 1u64
+    }
+    emit(c.out, "projects/index.html", projects_index(en_projects, zh_projects, base))?
+    pages.push("projects/")
+    written += 1u64
+
+    for d in en_notes {
+        emit(c.out, "notes/${d.slug}/index.html", note_page(d, base))?
+        pages.push("notes/${d.slug}/")
+        written += 1u64
+    }
+    for d in zh_notes {
+        emit(c.out, "notes/${d.slug}/index.html", note_page_zh(d, base))?
+        pages.push("notes/${d.slug}/")
+        written += 1u64
+    }
+    emit(c.out, "notes/index.html", notes_index(en_notes, zh_notes, base))?
+    pages.push("notes/")
+    written += 1u64
+
+    for (rel, html) in static_pages(base, en_projects.len()) {
+        emit(c.out, rel, html)?
+        if rel != "404.html" { pages.push(rel.clone()) }
+        written += 1u64
+    }
+    let (rss, sitemap) = feeds(base, en_notes, zh_notes, pages)
+    emit(c.out, "rss.xml", rss)?
+    emit(c.out, "sitemap.xml", sitemap)?
+    if std.sys.Fs.exists("${c.content}/../public") ?? false {
+        let _ = copy_assets("${c.content}/../public", c.out)?
+    }
+    written
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        let c = cli.parse<Build>(std.os.args())?
+        let n = build(c)?
+        std.sys.Stdio.write_out("blood-site: generated $n HTML pages + feeds\n")?
+        0u8
+    } catch {
+        std.sys.IoError { .. } => 2u8,
+        std.Malformed { .. } => 2u8,
+        cli.Usage { message } => { std.sys.Stdio.eprintln(message); 2u8 },
+    }
+}
+
+test "project_page includes metadata and bilingual body" {
+    let en = parse_doc("---\ntitle: assay\ntagline: Audit layer\nstatus: active\n---\n\n## Context\n\nEnglish.", "assay", "en")
+    let zh = parse_doc("---\ntitle: assay\ntagline: 审计层\n---\n\n## 背景\n\n中文。", "assay", "zh")
+    let h = project_page(en, .Some(zh), "https://example.org/")
+    assert h.contains("Audit layer") && h.contains("审计层") && h.contains("English.") && h.contains("中文。")
+    assert h.contains("<dl class=\"meta\">")
+}

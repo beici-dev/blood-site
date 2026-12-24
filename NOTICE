@@ -1,0 +1,6 @@
+blood-site
+Copyright 2026 beici-dev
+
+Site content in content/ and static assets in public/ are copied from
+beici-dev/beici-dev.github.io (MIT / original author copyright beici-dev).
+The generator itself is written in Blood v0.0.22 with pkg/md.

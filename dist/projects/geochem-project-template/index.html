@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>geochem-project-template · beici-dev</title>
+    <meta name="description" content="A project template that establishes a reproducible structure, tests and source documentation from the first commit.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="geochem-project-template">
+    <meta property="og:description" content="A project template that establishes a reproducible structure, tests and source documentation from the first commit.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/geochem-project-template/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/geochem-project-template/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/geochem-project-template/","description":"A project template that establishes a reproducible structure, tests and source documentation from the first commit."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>geochem-project-template</h1><p class="tagline">A project template that establishes a reproducible structure, tests and source documentation from the first commit.</p><dl class="meta"><dt>status</dt><dd>toolkit</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd>3</dd><dt>source</dt><dd><a href="https://github.com/beici-dev/geochem-project-template">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>Research projects often begin as an unstructured collection of files, and the cost is paid later, when an analysis must be reproduced or transferred to another person. The template establishes a directory structure, tests, source documentation and a reproducible entry point from the first commit.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">python3 create_project.py my-project
+# or into a chosen directory
+python3 create_project.py my-project ~/work/my-project</code></pre>
+<p>The generated project carries <code>README.md</code>, <code>CITATION.cff</code>, <code>LICENSE</code>,
+<code>environment.yml</code>, a <code>Makefile</code> with <code>test / figures / clean</code>, <code>data/raw</code> and
+<code>data/processed</code> with a data dictionary, <code>code/make_figures.py</code>, <code>results/</code>
+(tables and figures), <code>docs/log.md</code>, <code>docs/decisions.md</code>, a smoke test and a
+CI workflow. Then:</p>
+<pre><code class="language-bash">conda env create -f environment.yml
+conda activate my-project
+make test
+make figures</code></pre>
+<p>It enforces two rules: every number traces to <code>results/</code>, and every figure can
+be redrawn with <code>make figures</code>.</p>
+<h2 id="applications">Applications</h2>
+<p>The template is intended for starting new data-analysis projects, for standardising collaboration within a small group, and for combining with shared components such as beici-core or an audit layer such as assay.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>It is not cookiecutter: a zero-dependency Python script that a reader can modify.</li>
+<li>It does not choose the analysis: <code>code/</code> holds one runnable plotting example.</li>
+<li>The template does not make scientific decisions, and its three tests cover only the structure of the template itself.</li>
+</ul>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>geochem-project-template</h1><p class="tagline">地球化学项目模板：从第一次提交就有结构、测试与来源说明。</p><dl class="meta"><dt>状态</dt><dd>toolkit</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd>3</dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/geochem-project-template">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>新项目常常从一个散文件夹开始，代价在后期才付：分析要复现、要交给别人。模板在第一次提交时就给出统一结构、测试、来源说明和可复现入口，并内置两条规则：</p>
+<ol>
+<li>每个数字都能追溯到 <code>results/</code>。</li>
+<li>每张图都能由 <code>make figures</code> 重画。</li>
+</ol>
+<h2>使用</h2>
+<pre><code class="language-bash">python3 create_project.py my-project
+# 或指定目录
+python3 create_project.py my-project ~/work/my-project</code></pre>
+<p>生成的项目含 <code>README.md</code>、<code>CITATION.cff</code>、<code>LICENSE</code>、<code>environment.yml</code>、带 <code>test / figures / clean</code> 的 <code>Makefile</code>、<code>data/raw</code> 与 <code>data/processed</code>（附数据字典）、<code>code/make_figures.py</code>、<code>results/</code>（表与图）、<code>docs/log.md</code>、<code>docs/decisions.md</code>、冒烟测试与 CI 工作流。随后：</p>
+<pre><code class="language-bash">conda env create -f environment.yml
+conda activate my-project
+make test
+make figures</code></pre>
+<h2>应用场景</h2>
+<ul>
+<li>新建数据分析项目的起点。</li>
+<li>小组协作时统一目录与复现约定。</li>
+<li>与 beici-core、assay 等共享组件组合使用。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>不是 cookiecutter：零依赖 Python 脚本，读得懂、改得动。</li>
+<li>不替你选分析流程：<code>code/</code> 里只有一个可运行的绘图示例。</li>
+<li>模板不做科学决策；3 个测试只覆盖模板自身的结构。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

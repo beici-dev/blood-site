@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>fe-mn-sedchem · beici-dev</title>
+    <meta name="description" content="An applied study that combines sediment chemistry, compositional transforms, spatial evaluation and a shared data model.">
+    <meta name="theme-color" content="#f2e3c6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0713" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="fe-mn-sedchem">
+    <meta property="og:description" content="An applied study that combines sediment chemistry, compositional transforms, spatial evaluation and a shared data model.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beici-dev.github.io/blood-site/projects/fe-mn-sedchem/">
+    <meta property="og:site_name" content="beici-dev">
+    <meta property="og:image" content="/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://beici-dev.github.io/blood-site/projects/fe-mn-sedchem/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate" type="application/rss+xml" title="beici-dev notes" href="/rss.xml">
+    <link rel="stylesheet" href="/global.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"beici-dev","url":"https://beici-dev.github.io/blood-site/projects/fe-mn-sedchem/","description":"An applied study that combines sediment chemistry, compositional transforms, spatial evaluation and a shared data model."}</script>
+    <script>
+      const r = document.documentElement;
+      if (localStorage.theme) r.dataset.theme = localStorage.theme;
+      if (localStorage.lang) r.dataset.lang = localStorage.lang;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content"><span class="lang-en">Skip to content</span><span class="lang-zh">跳到正文</span></a>
+    <header class="site-header">
+      <a class="wordmark" href="/">beici<span>·</span>dev</a>
+      <nav aria-label="Main">
+        <a href="/projects/"><span class="lang-en">projects</span><span class="lang-zh">项目</span></a>
+        <a href="/research/"><span class="lang-en">research</span><span class="lang-zh">研究</span></a>
+        <a href="/notes/"><span class="lang-en">notes</span><span class="lang-zh">笔记</span></a>
+        <a href="/about/"><span class="lang-en">about</span><span class="lang-zh">关于</span></a>
+        <a href="https://github.com/beici-dev" rel="me">github</a>
+      </nav>
+      <div class="header-tools">
+        <button class="lang-toggle" type="button" aria-label="Switch language / 切换语言" aria-pressed="false"><span data-lang-label="en">EN</span> / <span data-lang-label="zh">中</span></button>
+        <button class="theme-toggle" type="button" aria-label="Toggle colour scheme / 切换深浅色" aria-pressed="false" title="Toggle colour scheme">◐</button>
+      </div>
+    </header>
+    <main id="content">
+      <div class="lang-en" lang="en"><article class="project"><h1>fe-mn-sedchem</h1><p class="tagline">An applied study that combines sediment chemistry, compositional transforms, spatial evaluation and a shared data model.</p><dl class="meta"><dt>status</dt><dd>active</dd><dt>language</dt><dd>Python</dd><dt>version</dt><dd></dd><dt>doi</dt><dd></dd><dt>tests</dt><dd></dd><dt>source</dt><dd><a href="https://github.com/beici-dev/fe-mn-sedchem">github</a></dd></dl><h2 id="scientific-context">Scientific context</h2>
+<p>This repository is an applied study rather than a library. It combines Fe–Mn sediment chemistry with compositional transforms, spatial evaluation and a shared data model, and illustrates how the smaller beici tools compose in a complete analysis.</p>
+<h2 id="applications">Applications</h2>
+<p>The repository is useful for reviewing an end-to-end analysis built from several of the tools, for reusing the Fe–Mn sediment processing and figures, and as a structural reference for comparable projects.</p>
+<h2 id="limitations">Limitations</h2>
+<p>It is research code, not a general-purpose library. Conclusions depend on the original data and on the end-member assumptions.</p>
+</article></div>
+      <div class="lang-zh" lang="zh"><article class="project" lang="zh"><h1>fe-mn-sedchem</h1><p class="tagline">应用研究：Fe-Mn 沉积物地球化学的组合分析。</p><dl class="meta"><dt>状态</dt><dd>active</dd><dt>语言</dt><dd>Python</dd><dt>版本</dt><dd></dd><dt>DOI</dt><dd></dd><dt>测试</dt><dd></dd><dt>源码</dt><dd><a href="https://github.com/beici-dev/fe-mn-sedchem">github</a></dd></dl><h2>它解决什么问题</h2>
+<p>一个应用研究仓库：把 sedchem 数据、coda-lite 的成分变换、mapcheck 的空间评估与 beici-core 的数据模型组合成一条真实分析链。</p>
+<h2>应用场景</h2>
+<ul>
+<li>看多个小工具如何在一个研究项目里协作。</li>
+<li>复用 Fe-Mn 沉积物的数据处理与图件。</li>
+<li>作为你自己项目的结构参考。</li>
+</ul>
+<h2>边界</h2>
+<ul>
+<li>研究代码，不是通用库。</li>
+<li>结论依赖原始数据与端元假设。</li>
+</ul>
+</article></div>
+    </main>
+    <footer class="site-footer">
+      <span>beici-dev · 2026 · <a href="/rss.xml">rss</a></span>
+      <span>blood · github pages · <a href="https://github.com/beici-dev/blood-site">source</a></span>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      const themeBtn = document.querySelector(".theme-toggle");
+      const paint = () => { themeBtn?.setAttribute("aria-pressed", String(dark())); };
+      paint();
+      themeBtn?.addEventListener("click", () => {
+        const next = dark() ? "light" : "dark";
+        localStorage.theme = next; root.dataset.theme = next; paint();
+      });
+      const langBtn = document.querySelector(".lang-toggle");
+      const paintLang = () => langBtn?.setAttribute("aria-pressed", String(root.dataset.lang === "zh"));
+      paintLang();
+      langBtn?.addEventListener("click", () => {
+        const next = root.dataset.lang === "zh" ? "en" : "zh";
+        localStorage.lang = next; root.dataset.lang = next; paintLang();
+      });
+    </script>
+  </body>
+</html>

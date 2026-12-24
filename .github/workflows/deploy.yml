@@ -1,0 +1,50 @@
+name: verify and deploy blood-site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blood 0.0.22
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.22/blood-0.0.22-linux-x86_64.tar.gz
+          curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.22/SHA256SUMS.txt
+          grep '  blood-0.0.22-linux-x86_64.tar.gz$' SHA256SUMS.txt | sha256sum -c -
+          mkdir -p "$HOME/.local/blood"
+          tar -xzf blood-0.0.22-linux-x86_64.tar.gz -C "$HOME/.local/blood"
+          echo "$HOME/.local/blood" >> "$GITHUB_PATH"
+      - name: Verify and build static site
+        env:
+          BLOOD_CC: clang
+        run: |
+          blood pkg fetch
+          blood test
+          blood check
+          blood build -o blood-site-gen
+          ./blood-site-gen --content content --out dist --site https://beici-dev.github.io/blood-site/
+          test -f dist/index.html
+          test -f dist/rss.xml
+          test -f dist/sitemap.xml
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
