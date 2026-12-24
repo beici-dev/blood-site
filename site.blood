@@ -78,7 +78,9 @@ pub fn esc(s: str) -> str {
 
 /// Renders the Markdown body of a doc to an HTML fragment.
 pub fn render_body(d: Doc) -> str {
-    md.to_html(d.body)
+    let opts = md.Options.plain()
+    opts.unsafe_html = true
+    md.to_html_with(d.body, opts)
 }
 
 /// Full bilingual HTML5 page with skip link, navigation, SEO and theme/lang toggles.
