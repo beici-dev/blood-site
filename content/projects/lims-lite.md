@@ -22,7 +22,7 @@ The ledger is a SQLite database with no runtime dependencies. Sample coordinates
 ```bash
 ./lims init lab.db
 
-./lims sample lab.db --id S-001 --kind clay --lat 0.0 --lon 0.0 --region "EXAMPLE"
+./lims sample lab.db --id S-001 --kind clay --lat 0.0 --lon 0.0 --region EXAMPLE
 ./lims batch lab.db --instrument ICP-MS --standard "NIST 610" --operator me
 ./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42 --unit ppm
 ./lims measure lab.db --sample S-001 --batch 1 --analyte Li --value 42.3 --unit ppm --qc crm
